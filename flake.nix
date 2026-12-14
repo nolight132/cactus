@@ -24,7 +24,7 @@
               ninja
               just
               pkg-config
-              clang-tools
+              pkgs.llvmPackages_22.clang-tools
             ]
             ++ lib.optionals stdenv.hostPlatform.isLinux [
               gdb

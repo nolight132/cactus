@@ -5,11 +5,14 @@ project(
   default_options: ['c_std=c17', 'warning_level=3'],
 )
 
+add_project_arguments('-D_POSIX_C_SOURCE=200809L', language: 'c')
+
 sqlite = dependency('sqlite3')
 
 executable(
   'cactus',
-  files('src/main.c'),
+  files('src/main.c', 'src/utils/paths.c'),
+  include_directories: include_directories('src'),
   dependencies: [sqlite],
   install: true,
 )
