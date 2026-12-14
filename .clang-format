@@ -7,3 +7,4 @@ IndentCaseLabels: true
 InsertBraces: true
 AllowShortIfStatementsOnASingleLine: WithoutElse
 AllowShortFunctionsOnASingleLine: Empty
+PointerAlignment: Left
