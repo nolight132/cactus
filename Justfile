@@ -1,4 +1,3 @@
-
 # Don't print commands before running them
 set quiet
 
