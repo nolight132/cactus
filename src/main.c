@@ -3,8 +3,8 @@
 #include <stdlib.h>
 
 int main(void) {
-	const char* home = homePath();
-	char* data = dataPath();
+	const char* home = home_path();
+	char* data = data_path();
 
 	if (!home || !data) {
 		free(data);

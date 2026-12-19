@@ -10,7 +10,7 @@
 //
 // - Not owned by the caller.
 // - NULL if the home directory cannot be determined.
-const char* homePath(void) {
+const char* home_path(void) {
 	const char* home = getenv("HOME");
 	if (home && *home) {
 		return home;
@@ -29,13 +29,13 @@ const char* homePath(void) {
 // - Owned by the caller.
 // - `$HOME/.local/share` if `XDG_DATA_HOME` is not set
 // - `NULL` if the home directory cannot be determined
-char* dataPath(void) {
+char* data_path(void) {
 	const char* xdg = getenv("XDG_DATA_HOME");
 	if (xdg && xdg[0] == '/') {
 		return strdup(xdg);
 	}
 
-	const char* home = homePath();
+	const char* home = home_path();
 	if (!home) {
 		return NULL;
 	}
