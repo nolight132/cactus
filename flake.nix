@@ -21,6 +21,7 @@
             with pkgs;
             [
               meson
+              mesonlsp
               ninja
               just
               pkg-config
