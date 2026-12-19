@@ -5,11 +5,24 @@
 #include <string.h>
 #include <unistd.h>
 
-// Returns a path to the home directory of the
-// effective user of the calling process.
-//
-// - Not owned by the caller.
-// - NULL if the home directory cannot be determined.
+char* path_join(const char* a, const char* b) {
+	size_t len = strlen(a);
+	while (len > 1 && a[len - 1] == '/') {
+		len--;
+	}
+
+	// A root dir already ends in its only slash.
+	const char* sep = (len == 1 && a[0] == '/') ? "" : "/";
+
+	char* res = malloc(len + strlen(sep) + strlen(b) + 1);
+	if (!res) {
+		return NULL;
+	}
+
+	sprintf(res, "%.*s%s%s", (int)len, a, sep, b);
+	return res;
+}
+
 const char* home_path(void) {
 	const char* home = getenv("HOME");
 	if (home && *home) {
@@ -23,12 +36,6 @@ const char* home_path(void) {
 	return pw->pw_dir;
 }
 
-// Returns a path to the data directory of the effective user of the
-// calling process.
-//
-// - Owned by the caller.
-// - `$HOME/.local/share` if `XDG_DATA_HOME` is not set
-// - `NULL` if the home directory cannot be determined
 char* data_path(void) {
 	const char* xdg = getenv("XDG_DATA_HOME");
 	if (xdg && xdg[0] == '/') {
@@ -40,16 +47,5 @@ char* data_path(void) {
 		return NULL;
 	}
 
-	int len = snprintf(NULL, 0, "%s/.local/share", home);
-	if (len < 0) {
-		return NULL;
-	}
-
-	char* path = malloc((size_t)len + 1);
-	if (!path) {
-		return NULL;
-	}
-
-	sprintf(path, "%s/.local/share", home);
-	return path;
+	return path_join(home, ".local/share");
 }
