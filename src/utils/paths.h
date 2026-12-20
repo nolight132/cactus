@@ -9,7 +9,7 @@ char* path_join(const char* a, const char* b) __attribute__((malloc, nonnull, wa
 // effective user of the calling process.
 //
 // - **NULL** if the home directory cannot be determined.
-// - **Borrowed.** Valid until the next change to `$HOME` or the next call to `getpwuid()`.
+// - **Borrowed:** valid until the next change to `$HOME` or the next call to `getpwuid()`.
 const char* home_path(void) __attribute__((warn_unused_result));
 
 // Returns a path to the data directory of the effective user of the
