@@ -11,7 +11,7 @@ sqlite = dependency('sqlite3')
 
 executable(
   'cactus',
-  files('src/main.c', 'src/utils/paths.c', 'src/history/sources.c'),
+  files('src/main.c', 'src/utils/paths.c', 'src/history/sources.c', 'src/history/io.c'),
   include_directories: include_directories('src'),
   dependencies: [sqlite],
   install: true,
