@@ -52,7 +52,6 @@ static char* guess_filename(const char* base, const char* names[]) {
 }
 
 char* history_path(enum Shell shell) {
-
 	switch (shell) {
 		case SHELL_BASH: {
 			char* path = shell_var("bash", "HISTFILE");
