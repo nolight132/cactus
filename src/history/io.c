@@ -8,18 +8,27 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-size_t read_file(char* path, char** buf) {
-	int fd = open(path, O_RDONLY);
-	struct stat st;
+ssize_t read_file(const char* path, char** buf) {
+	*buf = NULL;
 
+	int fd = open(path, O_RDONLY);
+	if (fd < 0) {
+		fprintf(stderr, "cactus: failed open %s: %s\n", path, strerror(errno));
+		return -1;
+	}
+
+	struct stat st;
 	if (fstat(fd, &st) < 0) {
 		fprintf(stderr, "cactus: failed stat %s: %s\n", path, strerror(errno));
+		close(fd);
 		return -1;
 	}
 
 	size_t len = (size_t)st.st_size;
 	*buf = malloc(len + 1);
 	if (!*buf) {
+		fprintf(stderr, "cactus: failed alloc %zu bytes for %s\n", len + 1, path);
+		close(fd);
 		return -1;
 	}
 
@@ -30,7 +39,11 @@ size_t read_file(char* path, char** buf) {
 			if (errno == EINTR) {
 				continue;
 			}
-			goto fail;
+			fprintf(stderr, "cactus: failed read %s: %s\n", path, strerror(errno));
+			free(*buf);
+			*buf = NULL;
+			close(fd);
+			return -1;
 		}
 		if (n == 0) {
 			break; // file shrank after fstat
@@ -40,10 +53,5 @@ size_t read_file(char* path, char** buf) {
 	(*buf)[off] = '\0';
 
 	close(fd);
-	return off;
-
-fail:
-	free(*buf);
-	close(fd);
-	return -1;
+	return (ssize_t)off;
 }

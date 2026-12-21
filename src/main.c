@@ -11,7 +11,8 @@ int main(void) {
 		return 1;
 	}
 	char* buf;
-	if ((int)read_file(fish_path, &buf) == -1) {
+	if (read_file(fish_path, &buf) < 0) {
+		free(fish_path);
 		return 1;
 	}
 	printf("%s", buf);
