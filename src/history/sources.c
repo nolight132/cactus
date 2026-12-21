@@ -41,28 +41,9 @@ static char* shell_var(const char* shell, const char* var) {
 	return from_cmd(cmd);
 }
 
-static char* if_exists(char* path) {
-	if (path && access(path, F_OK) != 0) {
-		free(path);
-		return NULL;
-	}
-	return path;
-}
-
-static char* guess_zsh_history(const char* home) {
-	static const char* const names[] = {".zsh_history", ".histfile", ".zhistory"};
-
-	const char* dir = getenv("ZDOTDIR");
-	if (!dir || dir[0] != '/') {
-		dir = home;
-	}
-
-	for (size_t i = 0; i < ARRAY_LEN(names); i++) {
-		char* path = path_join(dir, names[i]);
-		if (!path) {
-			return NULL;
-		}
-		path = if_exists(path);
+static char* guess_filename(const char* base, const char* names[]) {
+	for (size_t i = 0; names[i] != NULL; i++) {
+		char* path = join_existing(base, names[i]);
 		if (path) {
 			return path;
 		}
@@ -71,19 +52,38 @@ static char* guess_zsh_history(const char* home) {
 }
 
 char* history_path(enum Shell shell) {
-	const char* home = home_path();
-	if (!home) {
-		return NULL;
-	}
 
 	switch (shell) {
 		case SHELL_BASH: {
 			char* path = shell_var("bash", "HISTFILE");
-			return path ? path : if_exists(path_join(home, ".bash_history"));
+			if (is_absolute(path)) {
+				return path;
+			}
+			free(path);
+			const char* home = home_path();
+			if (!home) {
+				return NULL;
+			}
+			return join_existing(home, ".bash_history");
 		}
 		case SHELL_ZSH: {
 			char* path = shell_var("zsh", "HISTFILE");
-			return path ? path : guess_zsh_history(home);
+			if (is_absolute(path) && path_exists(path)) {
+				return path;
+			}
+			free(path);
+			const char* home = home_path();
+			if (!home) {
+				return NULL;
+			}
+			const char* dir = getenv("ZDOTDIR");
+			if (!is_absolute(dir)) {
+				dir = home;
+			}
+
+			const char* names[] = {".zsh_history", ".histfile", ".zhistory", NULL};
+
+			return guess_filename(dir, names);
 		}
 		case SHELL_FISH: {
 			char* data = data_path();
@@ -92,15 +92,16 @@ char* history_path(enum Shell shell) {
 			}
 
 			char* session = shell_var("fish", "fish_history");
-			bool guessed = session == NULL;
 			const char* name = session && strcmp(session, "default") != 0 ? session : "fish";
 			char rel[NAME_MAX + 1];
 			int n = snprintf(rel, sizeof(rel), "fish/%s_history", name);
 			free(session);
 
-			char* path = n > 0 && (size_t)n < sizeof(rel) ? path_join(data, rel) : NULL;
+			char* path = n > 0 && (size_t)n < sizeof(rel)
+							 ? join_existing(data, rel)
+							 : join_existing(data, "fish/fish_history");
 			free(data);
-			return guessed ? if_exists(path) : path;
+			return path;
 		}
 		default:
 			return NULL;
