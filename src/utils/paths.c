@@ -16,6 +16,8 @@ char* path_join(const char* a, const char* b) {
 
 	char* res = malloc(len + strlen(sep) + strlen(b) + 1);
 	if (!res) {
+		fprintf(stderr, "cactus: failed alloc %zu bytes for %s\n",
+				len + strlen(sep) + strlen(b) + 1, a);
 		return NULL;
 	}
 
