@@ -1,4 +1,3 @@
-# Don't print commands before running them
 set quiet
 
 default:
@@ -32,7 +31,13 @@ debug *args: build
     lldb -- ./build/debug/{{name}} {{args}}
 
 test: build
-    meson test -C build/debug --quiet
+    #!/usr/bin/env bash
+    meson test -C build/debug --no-rebuild >/dev/null
+    status=$?
+    jq -rs '
+        (map(select(.is_fail)) | .[] | "FAIL \(.name | sub("^[^:]*:"; ""))\n\((.stdout // "") + (.stderr // "") | gsub("\\.\\./\\.\\./"; ""))"),
+        "\(map(select(.is_fail | not)) | length) passed, \(map(select(.is_fail)) | length) failed"
+    ' build/debug/meson-logs/testlog.json
 
 fmt:
     clang-format -i src/*.c $(ls src/*.h 2>/dev/null)
