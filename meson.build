@@ -9,10 +9,42 @@ add_project_arguments('-D_POSIX_C_SOURCE=200809L', language: 'c')
 
 sqlite = dependency('sqlite3')
 
-executable(
+cactus_lib = static_library(
   'cactus',
-  files('src/main.c', 'src/utils/paths.c', 'src/history/sources.c', 'src/history/io.c'),
+  files('src/utils/paths.c', 'src/history/sources.c', 'src/history/io.c'),
   include_directories: include_directories('src'),
   dependencies: [sqlite],
+)
+
+cactus_dep = declare_dependency(
+  link_with: cactus_lib,
+  include_directories: include_directories('src'),
+  dependencies: [sqlite],
+)
+
+executable(
+  'cactus',
+  files('src/main.c'),
+  dependencies: [cactus_dep],
   install: true,
 )
+
+paths_exe = executable(
+  'paths_test',
+  files('tests/paths_test.c'),
+  dependencies: [cactus_dep],
+)
+
+foreach case : ['home_from_env', 'join_root']
+  test('paths/' + case, paths_exe, args: [case])
+endforeach
+
+io_exe = executable(
+  'io_test',
+  files('tests/io_test.c'),
+  dependencies: [cactus_dep],
+)
+
+foreach case : ['read_file_happy', 'read_file_not_found']
+  test('io/' + case, io_exe, args: [case])
+endforeach
