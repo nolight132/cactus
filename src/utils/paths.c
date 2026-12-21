@@ -25,9 +25,26 @@ char* path_join(const char* a, const char* b) {
 	return res;
 }
 
+bool is_absolute(const char* path) {
+	return path && path[0] == '/';
+}
+
+bool path_exists(const char* path) {
+	return path && access(path, F_OK) == 0;
+}
+
+char* join_existing(const char* dir, const char* name) {
+	char* path = path_join(dir, name);
+	if (!path_exists(path)) {
+		free(path);
+		return NULL;
+	}
+	return path;
+}
+
 const char* home_path(void) {
 	const char* home = getenv("HOME");
-	if (home && *home) {
+	if (is_absolute(home)) {
 		return home;
 	}
 
@@ -40,7 +57,7 @@ const char* home_path(void) {
 
 char* data_path(void) {
 	const char* xdg = getenv("XDG_DATA_HOME");
-	if (xdg && xdg[0] == '/') {
+	if (is_absolute(xdg)) {
 		return strdup(xdg);
 	}
 

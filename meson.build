@@ -35,7 +35,15 @@ paths_exe = executable(
   dependencies: [cactus_dep],
 )
 
-foreach case : ['home_from_env', 'join_root']
+foreach case : [
+  'home_from_env',
+  'home_ignores_relative',
+  'join_root',
+  'absolute',
+  'exists_checks',
+  'join_existing_found',
+  'join_existing_missing',
+]
   test('paths/' + case, paths_exe, args: [case])
 endforeach
 
